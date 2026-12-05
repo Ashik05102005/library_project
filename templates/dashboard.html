@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<div class="max-w-7xl mx-auto p-6">
+
+    <h1 class="text-3xl font-bold mb-8">
+        Library Management Dashboard
+    </h1>
+
+    <!-- Categories -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+        <h2 class="text-xl font-bold mb-4">Categories</h2>
+
+        <div class="grid md:grid-cols-4 gap-4">
+            {% for category in categories %}
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h3 class="font-semibold">{{ category.name }}</h3>
+                    <p class="text-sm text-gray-600">
+                        {{ category.description }}
+                    </p>
+                </div>
+            {% empty %}
+                <p>No categories found.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Authors -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+        <h2 class="text-xl font-bold mb-4">Authors</h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+            {% for author in authors %}
+                <div class="border p-4 rounded-lg">
+                    <h3 class="font-semibold">{{ author.full_name }}</h3>
+                    <p>{{ author.email }}</p>
+                    <p>{{ author.nationality }}</p>
+
+                    <p class="mt-2 font-medium">Books:</p>
+
+                    {% for book in author.book_set.all %}
+                        <p class="text-sm text-blue-600">
+                            {{ book.title }}
+                        </p>
+                    {% empty %}
+                        <p class="text-sm text-gray-500">
+                            No books written.
+                        </p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Members -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+        <h2 class="text-xl font-bold mb-4">Members</h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+            {% for member in members %}
+                <div class="border p-4 rounded-lg">
+                    <h3 class="font-semibold">{{ member.full_name }}</h3>
+                    <p>{{ member.membership_number }}</p>
+
+                    <p class="mt-2 font-medium">Borrowing Records:</p>
+
+                    {% for borrowing in member.borrowing_set.all %}
+                        <p class="text-sm">
+                            {{ borrowing.book.title }}
+                            - {{ borrowing.status }}
+                        </p>
+                    {% empty %}
+                        <p class="text-sm text-gray-500">
+                            No borrowing records.
+                        </p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Librarians -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+        <h2 class="text-xl font-bold mb-4">Librarians</h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+            {% for librarian in librarians %}
+                <div class="border p-4 rounded-lg">
+                    <h3 class="font-semibold">{{ librarian.full_name }}</h3>
+                    <p>{{ librarian.employee_id }}</p>
+                    <p>{{ librarian.designation }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Books -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+        <h2 class="text-xl font-bold mb-4">Books</h2>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-3">Title</th>
+                        <th class="p-3">Author</th>
+                        <th class="p-3">Category</th>
+                        <th class="p-3">Published Year</th>
+                        <th class="p-3">Total Copies</th>
+                        <th class="p-3">Available Copies</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for book in books %}
+                        <tr class="border-b">
+                            <td class="p-3">{{ book.title }}</td>
+                            <td class="p-3">{{ book.author.full_name }}</td>
+                            <td class="p-3">{{ book.category.name }}</td>
+                            <td class="p-3">{{ book.published_year }}</td>
+                            <td class="p-3">{{ book.total_copies }}</td>
+                            <td class="p-3">{{ book.available_copies }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="p-3">
+                                No books found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Borrowings -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+        <h2 class="text-xl font-bold mb-4">Borrowing Records</h2>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-3">Member</th>
+                        <th class="p-3">Book</th>
+                        <th class="p-3">Author</th>
+                        <th class="p-3">Borrowed On</th>
+                        <th class="p-3">Due Date</th>
+                        <th class="p-3">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for borrowing in borrowings %}
+                        <tr class="border-b">
+                            <td class="p-3">{{ borrowing.member.full_name }}</td>
+                            <td class="p-3">{{ borrowing.book.title }}</td>
+                            <td class="p-3">{{ borrowing.book.author.full_name }}</td>
+                            <td class="p-3">{{ borrowing.borrowed_on }}</td>
+                            <td class="p-3">{{ borrowing.due_date }}</td>
+                            <td class="p-3">{{ borrowing.get_status_display }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="p-3">
+                                No borrowing records found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

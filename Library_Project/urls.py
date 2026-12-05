@@ -16,7 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from library.views import library_dashboard
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('',library_dashboard , name='library_dashboard')
 ]
